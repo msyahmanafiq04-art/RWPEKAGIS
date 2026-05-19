@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RW PEKA — Laporan Pangkalan Data GIS</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0e7490;
+    --teal-dark: #0c5f75;
+    --teal-light: #22d3ee;
+    --green: #10b981;
+    --green-light: #6ee7b7;
+    --lime: #84cc16;
+    --sky: #38bdf8;
+    --ink: #0f172a;
+    --slate: #1e293b;
+    --muted: #64748b;
+    --paper: #f0fdf4;
+    --white: #ffffff;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #8b5cf6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0c1a2e 0%, #0e4060 40%, #0c7a5e 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 24px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 20% 30%, rgba(34,211,238,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 70%, rgba(16,185,129,0.15) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(34,211,238,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridScroll 20s linear infinite;
+  }
+
+  @keyframes gridScroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(60px); }
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(34,211,238,0.15);
+    border: 1px solid rgba(34,211,238,0.4);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--teal-light);
+    margin-bottom: 28px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .badge::before { content: '●'; font-size: 8px; animation: pulse 1.5s infinite; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(13px, 2vw, 15px);
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    margin-bottom: 16px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 8vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero h1 .accent { 
+    background: linear-gradient(90deg, var(--teal-light), var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(15px, 2.5vw, 19px);
+    color: rgba(255,255,255,0.6);
+    margin-top: 24px; max-width: 600px;
+    line-height: 1.65;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .hero-states {
+    display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .state-chip {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.3s;
+  }
+
+  .state-chip:hover {
+    background: rgba(34,211,238,0.15);
+    border-color: var(--teal-light);
+    transform: translateY(-2px);
+  }
+
+  .state-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 32px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.35);
+    font-size: 12px; letter-spacing: 0.1em;
+    z-index: 1;
+    animation: fadeUp 1s 1s ease both;
+  }
+
+  .scroll-arrow {
+    width: 20px; height: 30px;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    position: relative;
+  }
+
+  .scroll-arrow::after {
+    content: '';
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; background: rgba(255,255,255,0.5);
+    border-radius: 50%;
+    animation: scrollDot 1.5s infinite;
+  }
+
+  @keyframes scrollDot {
+    0% { top: 6px; opacity: 1; }
+    100% { top: 18px; opacity: 0; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    padding: 100px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block; width: 32px; height: 1.5px;
+    background: var(--teal-light);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    font-size: 17px; color: rgba(255,255,255,0.55);
+    max-width: 640px; line-height: 1.7;
+    margin-bottom: 60px;
+  }
+
+  /* ── ABOUT STRIP ── */
+  .about-strip {
+    background: linear-gradient(135deg, #0e4060, #0c7a5e);
+    padding: 80px 24px;
+  }
+
+  .about-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .about-inner { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .about-text p {
+    font-size: 17px; line-height: 1.75; color: rgba(255,255,255,0.75);
+    margin-bottom: 16px;
+  }
+
+  .about-text p strong { color: var(--teal-light); font-weight: 500; }
+
+  .stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 24px;
+    transition: transform 0.3s;
+  }
+
+  .stat-card:hover { transform: translateY(-4px); }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 44px; font-weight: 800;
+    background: linear-gradient(90deg, var(--teal-light), var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 13px; color: rgba(255,255,255,0.55);
+    margin-top: 6px; line-height: 1.4;
+  }
+
+  /* ── OBJECTIVES ── */
+  .obj-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+
+  @media (max-width: 640px) { .obj-grid { grid-template-columns: 1fr; } }
+
+  .obj-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 36px;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .obj-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+
+  .obj-card.c1::before { background: linear-gradient(90deg, var(--teal-light), var(--sky)); }
+  .obj-card.c2::before { background: linear-gradient(90deg, var(--green), var(--lime)); }
+
+  .obj-card:hover {
+    background: rgba(255,255,255,0.07);
+    transform: translateY(-4px);
+    border-color: rgba(34,211,238,0.3);
+  }
+
+  .obj-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px; font-weight: 800;
+    color: rgba(255,255,255,0.06);
+    position: absolute; top: 16px; right: 24px;
+    line-height: 1;
+  }
+
+  .obj-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin-bottom: 20px;
+  }
+
+  .obj-card.c1 .obj-icon { background: rgba(34,211,238,0.15); }
+  .obj-card.c2 .obj-icon { background: rgba(16,185,129,0.15); }
+
+  .obj-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .obj-card p { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+
+  /* ── PROCESS TIMELINE ── */
+  .process-bg {
+    background: #080f1a;
+    padding: 100px 0;
+  }
+
+  .process-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;
+  }
+
+  .process-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative; overflow: hidden;
+    transition: all 0.35s;
+  }
+
+  .process-card:hover {
+    background: rgba(255,255,255,0.065);
+    border-color: rgba(34,211,238,0.25);
+    transform: translateY(-6px);
+  }
+
+  .process-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(34,211,238,0.07), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+
+  .process-card:hover::after { opacity: 1; }
+
+  .proc-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .proc-num-badge {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .proc-num-badge.p1 { background: rgba(34,211,238,0.2); color: var(--teal-light); }
+  .proc-num-badge.p2 { background: rgba(16,185,129,0.2); color: var(--green); }
+  .proc-num-badge.p3 { background: rgba(245,158,11,0.2); color: var(--amber); }
+  .proc-num-badge.p4 { background: rgba(244,63,94,0.2); color: var(--rose); }
+  .proc-num-badge.p5 { background: rgba(139,92,246,0.2); color: var(--violet); }
+  .proc-num-badge.p6 { background: rgba(56,189,248,0.2); color: var(--sky); }
+  .proc-num-badge.p7 { background: rgba(132,204,22,0.2); color: var(--lime); }
+
+  .proc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .process-card p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.65; }
+
+  .proc-icon {
+    font-size: 32px; margin-bottom: 4px;
+  }
+
+  /* ── DATA LAYERS ── */
+  .data-bg {
+    background: linear-gradient(180deg, #080f1a 0%, #0c1a2e 100%);
+    padding: 100px 0;
+  }
+
+  .data-categories {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px;
+  }
+
+  .data-cat {
+    border-radius: 18px;
+    padding: 28px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .data-cat:hover { transform: translateY(-4px) scale(1.01); }
+
+  .data-cat.dc1 { background: linear-gradient(135deg, #0e3f5e, #0c6a7a); border: 1px solid rgba(34,211,238,0.2); }
+  .data-cat.dc2 { background: linear-gradient(135deg, #0e4a2e, #146640); border: 1px solid rgba(16,185,129,0.2); }
+  .data-cat.dc3 { background: linear-gradient(135deg, #3d2a0e, #5c4215); border: 1px solid rgba(245,158,11,0.2); }
+  .data-cat.dc4 { background: linear-gradient(135deg, #2a0e3d, #3d1a5c); border: 1px solid rgba(139,92,246,0.2); }
+  .data-cat.dc5 { background: linear-gradient(135deg, #2a1628, #441530); border: 1px solid rgba(244,63,94,0.2); }
+  .data-cat.dc6 { background: linear-gradient(135deg, #0e2a4a, #0e3d6a); border: 1px solid rgba(56,189,248,0.2); }
+
+  .dc-icon { font-size: 36px; margin-bottom: 14px; }
+
+  .dc-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .dc-count {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px; font-weight: 600;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .dc-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  .dc-tag {
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 12px; color: rgba(255,255,255,0.65);
+  }
+
+  /* ── TECH SPECS ── */
+  .tech-bg {
+    background: #050d17;
+    padding: 100px 0;
+  }
+
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+
+  @media (max-width: 860px) { .tech-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .tech-grid { grid-template-columns: 1fr; } }
+
+  .tech-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+
+  .tech-card:hover {
+    background: rgba(34,211,238,0.06);
+    border-color: rgba(34,211,238,0.2);
+  }
+
+  .tech-label {
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 8px;
+  }
+
+  .tech-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--teal-light);
+  }
+
+  .tech-desc {
+    font-size: 13px; color: rgba(255,255,255,0.45);
+    margin-top: 6px; line-height: 1.5;
+  }
+
+  /* ── ANALYSIS TYPES ── */
+  .analysis-bg {
+    background: linear-gradient(180deg, #050d17 0%, #0a1f14 100%);
+    padding: 100px 0;
+  }
+
+  .analysis-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;
+  }
+
+  .analysis-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 22px 20px;
+    display: flex; align-items: flex-start; gap: 14px;
+    transition: all 0.25s;
+  }
+
+  .analysis-item:hover {
+    background: rgba(16,185,129,0.1);
+    border-color: rgba(16,185,129,0.3);
+    transform: translateX(4px);
+  }
+
+  .analysis-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(16,185,129,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .analysis-name {
+    font-size: 14px; font-weight: 500;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ── METADATA SECTION ── */
+  .meta-bg {
+    background: #080f1a;
+    padding: 100px 0;
+  }
+
+  .meta-layers {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  }
+
+  @media (max-width: 860px) { .meta-layers { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .meta-layers { grid-template-columns: 1fr; } }
+
+  .meta-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .meta-card:hover { transform: translateY(-4px); }
+
+  .meta-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .meta-header.mh1 { background: rgba(34,211,238,0.1); }
+  .meta-header.mh2 { background: rgba(16,185,129,0.1); }
+  .meta-header.mh3 { background: rgba(56,189,248,0.1); }
+
+  .meta-layer-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .meta-header.mh1 .meta-layer-name { color: var(--teal-light); }
+  .meta-header.mh2 .meta-layer-name { color: var(--green-light); }
+  .meta-header.mh3 .meta-layer-name { color: var(--sky); }
+
+  .meta-category {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(255,255,255,0.35); margin-top: 3px;
+  }
+
+  .meta-body { padding: 16px 22px; }
+
+  .meta-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 12px;
+  }
+
+  .meta-row:last-child { border-bottom: none; }
+
+  .meta-key { font-size: 12px; color: rgba(255,255,255,0.4); flex-shrink: 0; }
+  .meta-val { font-size: 12px; color: rgba(255,255,255,0.75); text-align: right; }
+
+  /* ── DELIVERY ── */
+  .delivery-bg {
+    background: linear-gradient(135deg, #0c1a2e, #0e4060 50%, #0c6040);
+    padding: 100px 0;
+  }
+
+  .delivery-flow {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding-bottom: 20px;
+    scrollbar-width: thin; scrollbar-color: rgba(34,211,238,0.3) transparent;
+  }
+
+  .delivery-step {
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    width: 190px;
+    transition: all 0.3s;
+  }
+
+  .delivery-step:hover {
+    background: rgba(34,211,238,0.12);
+    border-color: rgba(34,211,238,0.3);
+    transform: translateY(-4px);
+  }
+
+  .delivery-icon { font-size: 36px; margin-bottom: 12px; }
+
+  .delivery-step h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .delivery-step p { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+  .delivery-arrow {
+    font-size: 20px; color: rgba(34,211,238,0.4);
+    padding: 0 10px; flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #030810;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    background: linear-gradient(90deg, var(--teal-light), var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+
+  .footer p { font-size: 14px; color: rgba(255,255,255,0.3); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(5, 13, 24, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.3s;
+  }
+
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 800;
+    background: linear-gradient(90deg, var(--teal-light), var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    display: flex; gap: 28px; list-style: none;
+  }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.55);
+    text-decoration: none; font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--teal-light); }
+
+  @media (max-width: 640px) { .nav-links { display: none; } }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(34,211,238,0.3), transparent);
+    margin: 0;
+  }
+
+  /* Intersection Observer animations */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">RW PEKA GIS</div>
+  <ul class="nav-links">
+    <li><a href="#objektif">Objektif</a></li>
+    <li><a href="#proses">Proses</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#analisis">Analisis</a></li>
+    <li><a href="#metadata">Metadata</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="badge">SERAHAN 18 MEI 2026 &nbsp;·&nbsp; DRAF LAPORAN AWAL</div>
+  <p class="hero-eyebrow">Kajian Rancangan Wilayah</p>
+  <h1>RW<br><span class="accent">PEKA</span></h1>
+  <p class="hero-sub">Laporan Pangkalan Data GIS — Negeri Pulau Pinang, Kedah, Perak dan Perlis</p>
+  <div class="hero-states">
+    <div class="state-chip"><span class="dot" style="background:#22d3ee"></span>Pulau Pinang</div>
+    <div class="state-chip"><span class="dot" style="background:#10b981"></span>Kedah</div>
+    <div class="state-chip"><span class="dot" style="background:#f59e0b"></span>Perak</div>
+    <div class="state-chip"><span class="dot" style="background:#f43f5e"></span>Perlis</div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-arrow"></div>
+    TATAL KE BAWAH
+  </div>
+</section>
+
+<!-- ABOUT -->
+<div class="about-strip">
+  <div class="about-inner">
+    <div class="about-text reveal">
+      <p class="section-label">Pengenalan</p>
+      <h2 class="section-title" style="margin-bottom:20px">Apa itu GIS dalam RW PEKA?</h2>
+      <p>Sistem Maklumat Geografi (GIS) adalah teknologi berasaskan komputer yang digunakan untuk mengumpul, menyimpan, mengurus, menganalisis dan memaparkan data yang mempunyai rujukan geografi.</p>
+      <p>Bagi kajian RW PEKA, GIS berperanan sebagai <strong>alat sokongan keputusan yang penting</strong> bagi membantu memahami corak pembangunan, taburan sumber, dan hubungan spatial merangkumi empat negeri yang mempunyai ciri geografi dan struktur ekonomi berbeza.</p>
+    </div>
+    <div class="stat-grid reveal reveal-delay-2">
+      <div class="stat-card">
+        <div class="stat-num">62</div>
+        <div class="stat-label">Cadangan lapisan data GIS dikenal pasti</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">47</div>
+        <div class="stat-label">Lapisan dari Manual GIS Versi 3.0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">15</div>
+        <div class="stat-label">Lapisan tambahan khusus RW PEKA</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">7</div>
+        <div class="stat-label">Peringkat pembangunan pangkalan data</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- OBJEKTIF -->
+<div id="objektif" style="background:#080f1a; padding:100px 0">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Objektif Kajian</p>
+    <h2 class="section-title reveal">Dua Objektif Utama GIS</h2>
+    <p class="section-desc reveal">Penggunaan GIS dalam kajian ini berfokus kepada dua matlamat utama yang saling menyokong.</p>
+    <div class="obj-grid">
+      <div class="obj-card c1 reveal reveal-delay-1">
+        <div class="obj-num">01</div>
+        <div class="obj-icon">🗄️</div>
+        <h3>Pembangunan Pangkalan Data</h3>
+        <p>Membangunkan pangkalan data GIS RW PEKA yang komprehensif melalui proses pengumpulan, kemasukan maklumat, pengemaskinian, penyeragaman dan penstrukturan data geospatial mengikut piawaian serta keperluan yang ditetapkan.</p>
+      </div>
+      <div class="obj-card c2 reveal reveal-delay-2">
+        <div class="obj-num">02</div>
+        <div class="obj-icon">🗺️</div>
+        <h3>Platform Analisis Spatial</h3>
+        <p>Menyediakan platform dan alat analisis spatial bagi menyokong penyediaan, pemetaan dan penghasilan peta analisis perancangan wilayah secara lebih sistematik, tepat dan berintegrasi.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROSES -->
+<div id="proses" class="process-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Kaedah Pembangunan</p>
+    <h2 class="section-title reveal">7 Peringkat Pembangunan Pangkalan Data</h2>
+    <p class="section-desc reveal">Pendekatan berfasa yang sistematik memastikan integrasi data, kaedah analisis dan penyediaan output dapat memenuhi objektif kajian.</p>
+
+    <div class="process-grid">
+      <div class="process-card reveal reveal-delay-1">
+        <div class="proc-header">
+          <div class="proc-num-badge p1">1</div>
+          <div>
+            <div class="proc-icon">🔍</div>
+            <div class="proc-title">Pengenalpastian & Keperluan Data</div>
+          </div>
+        </div>
+        <p>Menentukan jenis data spatial dan atribut yang diperlukan melalui sesi perbincangan bersama pasukan sektoral dan pakar bidang. Merangkumi data guna tanah, demografi, infrastruktur, ekonomi, fizikal dan alam sekitar bagi keempat-empat negeri.</p>
+      </div>
+
+      <div class="process-card reveal reveal-delay-2">
+        <div class="proc-header">
+          <div class="proc-num-badge p2">2</div>
+          <div>
+            <div class="proc-icon">📥</div>
+            <div class="proc-title">Pengumpulan Data</div>
+          </div>
+        </div>
+        <p>Mengumpul data daripada agensi kerajaan, imejan satelit, data bancian dan pangkalan data sedia ada. Melibatkan kerja-kerja data cleaning, semakan, georeferencing dan penyeragaman format data.</p>
+      </div>
+
+      <div class="process-card reveal reveal-delay-3">
+        <div class="proc-header">
+          <div class="proc-num-badge p3">3</div>
+          <div>
+            <div class="proc-icon">💾</div>
+            <div class="proc-title">Kemasukan & Pendigitalan Data</div>
+          </div>
+        </div>
+        <p>Menggunakan ArcGIS Pro 3.4 (ESRI) dalam format shapefile (.shp) dengan sistem unjuran koordinat GDM2000 RSO (Peninsular Malaysia). Berpandukan Manual GIS Rancangan Pemajuan Versi 3.0 oleh BMGN.</p>
+      </div>
+
+      <div class="process-card reveal reveal-delay-4">
+        <div class="proc-header">
+          <div class="proc-num-badge p4">4</div>
+          <div>
+            <div class="proc-icon">✏️</div>
+            <div class="proc-title">Pengemaskinian Data</div>
+          </div>
+        </div>
+        <p>Proses pemurnian (data cleaning) dan pembetulan topologi bagi memastikan data bebas daripada ralat seperti overlap, gap, sliver polygon, spike, overshoot dan undershoot. Had kesalahan topologi tidak melebihi 5%.</p>
+      </div>
+
+      <div class="process-card reveal reveal-delay-5">
+        <div class="proc-header">
+          <div class="proc-num-badge p5">5</div>
+          <div>
+            <div class="proc-icon">🏗️</div>
+            <div class="proc-title">Reka Bentuk Pangkalan Data</div>
+          </div>
+        </div>
+        <p>Menyusun dan mengintegrasikan data dalam 6 folder utama: Gunatanah, Persempadanan, Infrastruktur & Utiliti, Perancangan, Laporan, dan Project/Workspace. Diselaraskan mengikut keperluan Manual GIS 2025.</p>
+      </div>
+
+      <div class="process-card reveal reveal-delay-6">
+        <div class="proc-header">
+          <div class="proc-num-badge p6">6</div>
+          <div>
+            <div class="proc-icon">📋</div>
+            <div class="proc-title">Penyediaan Metadata GIS</div>
+          </div>
+        </div>
+        <p>Metadata yang memberikan penerangan tentang kandungan, format, kualiti dan jenis maklumat geospatial. Templat diselaraskan dengan Manual Pengurusan Data Geospatial terkini BMGN.</p>
+      </div>
+
+      <div class="process-card reveal" style="grid-column: 1 / -1; max-width: 400px">
+        <div class="proc-header">
+          <div class="proc-num-badge p7">7</div>
+          <div>
+            <div class="proc-icon">🚀</div>
+            <div class="proc-title">Penyerahan Data GIS</div>
+          </div>
+        </div>
+        <p>Data diserahkan kepada Pasukan Kerja dan BMGN, PLANMalaysia dalam format shapefile (.shp) dan ArcGIS Pro (.aprx) melalui platform storan awan (Google Drive) untuk semakan, pengesahan dan penyelarasan.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- DATA LAYERS -->
+<div id="data" class="data-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Keperluan Data</p>
+    <h2 class="section-title reveal">62 Lapisan Data Geospatial</h2>
+    <p class="section-desc reveal">Data yang diperlukan merangkumi pelbagai kategori, diperoleh daripada PLANMalaysia, JUPEM, JPS, TNB, dan agensi pemegang taruh lain.</p>
+
+    <div class="data-categories">
+      <div class="data-cat dc1 reveal reveal-delay-1">
+        <div class="dc-icon">🏙️</div>
+        <div class="dc-title">Gunatanah</div>
+        <div class="dc-count">3 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Semasa</span>
+          <span class="dc-tag">Komited</span>
+          <span class="dc-tag">Zoning</span>
+        </div>
+      </div>
+
+      <div class="data-cat dc2 reveal reveal-delay-2">
+        <div class="dc-icon">🗺️</div>
+        <div class="dc-title">Persempadanan</div>
+        <div class="dc-count">14 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Antarabangsa</span>
+          <span class="dc-tag">Negeri</span>
+          <span class="dc-tag">Daerah</span>
+          <span class="dc-tag">Mukim</span>
+          <span class="dc-tag">PBT</span>
+          <span class="dc-tag">Bandar</span>
+        </div>
+      </div>
+
+      <div class="data-cat dc3 reveal reveal-delay-3">
+        <div class="dc-icon">⚡</div>
+        <div class="dc-title">Infrastruktur & Utiliti</div>
+        <div class="dc-count">16 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Air</span>
+          <span class="dc-tag">Elektrik</span>
+          <span class="dc-tag">Gas</span>
+          <span class="dc-tag">Telekomunikasi</span>
+          <span class="dc-tag">Pembetungan</span>
+          <span class="dc-tag">Jalan</span>
+          <span class="dc-tag">Rel</span>
+        </div>
+      </div>
+
+      <div class="data-cat dc4 reveal reveal-delay-4">
+        <div class="dc-icon">🌿</div>
+        <div class="dc-title">Perancangan & Alam Sekitar</div>
+        <div class="dc-count">14 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Hutan</span>
+          <span class="dc-tag">Topografi</span>
+          <span class="dc-tag">KSAS</span>
+          <span class="dc-tag">Risiko</span>
+          <span class="dc-tag">Sungai</span>
+          <span class="dc-tag">Geologi</span>
+        </div>
+      </div>
+
+      <div class="data-cat dc5 reveal reveal-delay-5">
+        <div class="dc-icon">📊</div>
+        <div class="dc-title">Ekonomi & Penduduk</div>
+        <div class="dc-count">10 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Penduduk 2024</span>
+          <span class="dc-tag">Ekonomi</span>
+          <span class="dc-tag">Pelancongan</span>
+          <span class="dc-tag">Pertanian</span>
+          <span class="dc-tag">Industri</span>
+        </div>
+      </div>
+
+      <div class="data-cat dc6 reveal reveal-delay-6">
+        <div class="dc-icon">🏘️</div>
+        <div class="dc-title">Sosial & Kemasyarakatan</div>
+        <div class="dc-count">5 Lapisan</div>
+        <div class="dc-tags">
+          <span class="dc-tag">Kemudahan Masyarakat</span>
+          <span class="dc-tag">Rekreasi</span>
+          <span class="dc-tag">Kawasan Sejarah</span>
+          <span class="dc-tag">Perumahan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TECH SPECS -->
+<div class="tech-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Spesifikasi Teknikal</p>
+    <h2 class="section-title reveal">Platform & Piawaian GIS</h2>
+    <p class="section-desc reveal">Teknologi dan piawaian yang digunakan memastikan keseragaman dan kesesuaian data dengan sistem sedia ada.</p>
+    <div class="tech-grid">
+      <div class="tech-card reveal reveal-delay-1">
+        <div class="tech-label">Perisian GIS</div>
+        <div class="tech-value">ArcGIS Pro 3.4</div>
+        <div class="tech-desc">ESRI — untuk pembangunan dan pengemaskinian data geospatial</div>
+      </div>
+      <div class="tech-card reveal reveal-delay-2">
+        <div class="tech-label">Format Data</div>
+        <div class="tech-value">Shapefile (.shp)</div>
+        <div class="tech-desc">Format utama data spatial yang digunakan</div>
+      </div>
+      <div class="tech-card reveal reveal-delay-3">
+        <div class="tech-label">Sistem Unjuran</div>
+        <div class="tech-value">GDM2000 RSO</div>
+        <div class="tech-desc">Peninsular Malaysia — piawaian koordinat kebangsaan</div>
+      </div>
+      <div class="tech-card reveal reveal-delay-4">
+        <div class="tech-label">Manual Rujukan</div>
+        <div class="tech-value">GIS Manual v3.0</div>
+        <div class="tech-desc">Rancangan Pemajuan oleh BMGN, PLANMalaysia 2025</div>
+      </div>
+      <div class="tech-card reveal reveal-delay-5">
+        <div class="tech-label">Had Kesalahan Topologi</div>
+        <div class="tech-value">≤ 5%</div>
+        <div class="tech-desc">Overlap perlu dielakkan sepenuhnya</div>
+      </div>
+      <div class="tech-card reveal reveal-delay-6">
+        <div class="tech-label">Format Workspace</div>
+        <div class="tech-value">ArcGIS Pro (.aprx)</div>
+        <div class="tech-desc">Fail workspace untuk penyerahan kepada BMGN</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ANALISIS -->
+<div id="analisis" class="analysis-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Cadangan Analisis</p>
+    <h2 class="section-title reveal">10 Jenis Analisis GIS</h2>
+    <p class="section-desc reveal">Pelbagai teknik analisis spatial dilaksanakan bagi menyokong perancangan dan pembangunan wilayah yang mampan dan berasaskan data.</p>
+    <div class="analysis-list">
+      <div class="analysis-item reveal reveal-delay-1">
+        <div class="analysis-icon">⛰️</div>
+        <div class="analysis-name">Analisis Topografi</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-2">
+        <div class="analysis-icon">📐</div>
+        <div class="analysis-name">Analisis Kecerunan</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-3">
+        <div class="analysis-icon">🚗</div>
+        <div class="analysis-name">Analisis Kemudahsampaian</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-4">
+        <div class="analysis-icon">📍</div>
+        <div class="analysis-name">Analisis Taburan Kemudahan</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-5">
+        <div class="analysis-icon">⚠️</div>
+        <div class="analysis-name">Analisis Risiko Bencana</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-6">
+        <div class="analysis-icon">🌳</div>
+        <div class="analysis-name">Analisis KSAS</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-1">
+        <div class="analysis-icon">🚧</div>
+        <div class="analysis-name">Analisis Halangan Pembangunan</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-2">
+        <div class="analysis-icon">💡</div>
+        <div class="analysis-name">Analisis Potensi Pembangunan</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-3">
+        <div class="analysis-icon">🌾</div>
+        <div class="analysis-name">Analisis Kesesuaian Tanah</div>
+      </div>
+      <div class="analysis-item reveal reveal-delay-4">
+        <div class="analysis-icon">🔬</div>
+        <div class="analysis-name">Analisis GIS Sektoral</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- METADATA -->
+<div id="metadata" class="meta-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Lampiran 1</p>
+    <h2 class="section-title reveal">Metadata GIS RW PEKA</h2>
+    <p class="section-desc reveal">Metadata menyediakan penerangan lengkap tentang kandungan, format, kualiti dan jenis maklumat bagi setiap lapisan data GIS yang telah disediakan.</p>
+
+    <div class="meta-layers">
+      <div class="meta-card reveal reveal-delay-1">
+        <div class="meta-header mh1">
+          <div class="meta-layer-name">GPEKA24</div>
+          <div class="meta-category">Pangkalan Data: Gunatanah</div>
+        </div>
+        <div class="meta-body">
+          <div class="meta-row"><span class="meta-key">Penerangan</span><span class="meta-val">Guna Tanah semasa kawasan kajian</span></div>
+          <div class="meta-row"><span class="meta-key">Format</span><span class="meta-val">.shp (Poligon)</span></div>
+          <div class="meta-row"><span class="meta-key">Sistem Unjuran</span><span class="meta-val">GDM_2000_RSO</span></div>
+          <div class="meta-row"><span class="meta-key">Sumber</span><span class="meta-val">PLANMalaysia, 2025</span></div>
+          <div class="meta-row"><span class="meta-key">Dikemas kini</span><span class="meta-val">30/4/2025</span></div>
+        </div>
+      </div>
+
+      <div class="meta-card reveal reveal-delay-2">
+        <div class="meta-header mh2">
+          <div class="meta-layer-name">ZPEKA24</div>
+          <div class="meta-category">Pangkalan Data: Gunatanah</div>
+        </div>
+        <div class="meta-body">
+          <div class="meta-row"><span class="meta-key">Penerangan</span><span class="meta-val">Guna Tanah yang dicadangkan</span></div>
+          <div class="meta-row"><span class="meta-key">Format</span><span class="meta-val">.shp (Poligon)</span></div>
+          <div class="meta-row"><span class="meta-key">Sistem Unjuran</span><span class="meta-val">GDM_2000_RSO</span></div>
+          <div class="meta-row"><span class="meta-key">Sumber</span><span class="meta-val">PLANMalaysia, 2025</span></div>
+          <div class="meta-row"><span class="meta-key">Dikemas kini</span><span class="meta-val">30/4/2025</span></div>
+        </div>
+      </div>
+
+      <div class="meta-card reveal reveal-delay-3">
+        <div class="meta-header mh3">
+          <div class="meta-layer-name">SEMP_ANTARABANGSA</div>
+          <div class="meta-category">Pangkalan Data: Persempadanan</div>
+        </div>
+        <div class="meta-body">
+          <div class="meta-row"><span class="meta-key">Penerangan</span><span class="meta-val">Sempadan antarabangsa kawasan kajian</span></div>
+          <div class="meta-row"><span class="meta-key">Format</span><span class="meta-val">.shp (Poligon)</span></div>
+          <div class="meta-row"><span class="meta-key">Sumber</span><span class="meta-val">JUPEM, 2023</span></div>
+          <div class="meta-row"><span class="meta-key">Dikemas kini</span><span class="meta-val">2/4/2025</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- DELIVERY -->
+<div class="delivery-bg">
+  <div class="section" style="padding:0 24px">
+    <p class="section-label reveal">Proses Penyerahan</p>
+    <h2 class="section-title reveal">Aliran Penyerahan Data GIS</h2>
+    <p class="section-desc reveal">Data diserahkan secara digital pada setiap peringkat laporan untuk semakan dan penyelarasan yang berkesan.</p>
+
+    <div class="delivery-flow reveal">
+      <div class="delivery-step">
+        <div class="delivery-icon">📁</div>
+        <h4>Sediakan Data</h4>
+        <p>GIS & metadata mengikut standard kajian</p>
+      </div>
+      <div class="delivery-arrow">→</div>
+      <div class="delivery-step">
+        <div class="delivery-icon">☁️</div>
+        <h4>Muat Naik</h4>
+        <p>Google Drive (cloud storage) yang disediakan</p>
+      </div>
+      <div class="delivery-arrow">→</div>
+      <div class="delivery-step">
+        <div class="delivery-icon">🔄</div>
+        <h4>Semakan & Pengesahan</h4>
+        <p>Dikongsi untuk semakan oleh pasukan kajian</p>
+      </div>
+      <div class="delivery-arrow">→</div>
+      <div class="delivery-step">
+        <div class="delivery-icon">✅</div>
+        <h4>Pengesahan</h4>
+        <p>Maklum balas diberikan untuk tindakan selanjutnya</p>
+      </div>
+      <div class="delivery-arrow">→</div>
+      <div class="delivery-step">
+        <div class="delivery-icon">🏆</div>
+        <h4>Penyerahan Rasmi</h4>
+        <p>Data lengkap, teratur dan berkualiti</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">RW PEKA</div>
+  <p style="margin-bottom:8px">Kajian Rancangan Wilayah Negeri Pulau Pinang, Kedah, Perak dan Perlis</p>
+  <p>PLANMalaysia · Kementerian Perumahan dan Kerajaan Tempatan · PEERS Consult (M) Sdn Bhd</p>
+  <p style="margin-top:16px">Serahan: 18 Mei 2026 &nbsp;|&nbsp; Draf Laporan Awal</p>
+</footer>
+
+<script>
+  // Intersection Observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
